@@ -10,6 +10,7 @@
  * Included files
  **********************************************************************************************************************/
 #include "fsl_common.h"
+#include "fsl_lpadc.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -19,15 +20,21 @@ extern "C" {
  * Definitions
  **********************************************************************************************************************/
 /* Definitions for BOARD_InitPeripherals functional group */
-/* BOARD_InitPeripherals defines for SysTick */
-/* Definition of clock source frequency. */
-#define SYSTICK_CLK_FREQ 12000000UL
-/* Definition of clock source frequency. */
-#define SYSTICK_TICKS 12000000UL
-/* SysTick interrupt vector ID (number). */
-#define SYSTICK_TIMER_REFERENCE_IRQN SysTick_IRQn
-/* SysTick interrupt handler identifier. */
-#define SysTick_Handler SysTick_Handler
+/* Alias for ADC1 peripheral */
+#define ADC1_PERIPHERAL ADC1
+/* ADC1 interrupt vector ID (number). */
+#define ADC1_IRQN ADC1_IRQn
+/* ADC1 interrupt vector priority. */
+#define ADC1_IRQ_PRIORITY 3
+/* ADC1 interrupt handler identifier. */
+#define ADC1_IRQHANDLER ADC1_IRQHandler
+
+/***********************************************************************************************************************
+ * Global variables
+ **********************************************************************************************************************/
+extern const lpadc_config_t ADC1_config;
+extern lpadc_conv_command_config_t ADC1_commandsConfig[1];
+extern lpadc_conv_trigger_config_t ADC1_triggersConfig[1];
 
 /***********************************************************************************************************************
  * Initialization functions

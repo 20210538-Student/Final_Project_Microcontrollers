@@ -25,6 +25,9 @@ extern "C" {
  */
 void BOARD_InitBootPins(void);
 
+#define PCR_IBE_ibe0 0x00u         /*!<@brief Input Buffer Enable: Disables */
+#define PORT2_PCR1_MUX_mux00 0x00u /*!<@brief Pin Multiplex Control: Alternative 0 (GPIO) */
+
 /*! @name PORT3_12 (number 63), LED_RED
   @{ */
 
