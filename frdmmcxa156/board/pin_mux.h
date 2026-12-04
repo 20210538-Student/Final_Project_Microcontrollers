@@ -26,6 +26,9 @@ extern "C" {
 void BOARD_InitBootPins(void);
 
 #define PCR_IBE_ibe0 0x00u         /*!<@brief Input Buffer Enable: Disables */
+#define PCR_IBE_ibe1 0x01u         /*!<@brief Input Buffer Enable: Enables */
+#define PCR_PE_pe1 0x01u           /*!<@brief Pull Enable: Enables */
+#define PCR_PS_ps1 0x01u           /*!<@brief Pull Select: Enables internal pullup resistor */
 #define PORT2_PCR1_MUX_mux00 0x00u /*!<@brief Pin Multiplex Control: Alternative 0 (GPIO) */
 
 /*! @name PORT3_12 (number 63), LED_RED
@@ -41,6 +44,21 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_LED_RED_PORT PORT3                /*!<@brief PORT peripheral base pointer */
 #define BOARD_INITPINS_LED_RED_PIN 12U                   /*!<@brief PORT pin number */
 #define BOARD_INITPINS_LED_RED_PIN_MASK (1U << 12U)      /*!<@brief PORT pin mask */
+                                                         /* @} */
+
+/*! @name PORT3_0 (number 73), LED_BLUE
+  @{ */
+
+/* Symbols to be used with GPIO driver */
+#define BOARD_INITPINS_LED_BLUE_GPIO GPIO3               /*!<@brief GPIO peripheral base pointer */
+#define BOARD_INITPINS_LED_BLUE_INIT_GPIO_VALUE 0U       /*!<@brief GPIO output initial state */
+#define BOARD_INITPINS_LED_BLUE_GPIO_PIN 0U              /*!<@brief GPIO pin number */
+#define BOARD_INITPINS_LED_BLUE_GPIO_PIN_MASK (1U << 0U) /*!<@brief GPIO pin mask */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_LED_BLUE_PORT PORT3               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_LED_BLUE_PIN 0U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_LED_BLUE_PIN_MASK (1U << 0U)      /*!<@brief PORT pin mask */
                                                          /* @} */
 
 /*!

@@ -23,11 +23,6 @@
 /*******************************************************************************
  * Code
  ******************************************************************************/
-void SysTick_Handler(void)
-{
-    /* Toggle pin connected to LED */
-    GPIO_PortToggle(BOARD_LED_GPIO, 1u << BOARD_LED_GPIO_PIN);
-}
 
 /*!
  * @brief Main function
@@ -36,7 +31,6 @@ int main(void)
 {
     /* Board pin init */
     BOARD_InitHardware();
-
     while (1)
     {
     }
