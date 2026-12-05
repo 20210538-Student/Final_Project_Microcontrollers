@@ -25,11 +25,11 @@ extern "C" {
  */
 void BOARD_InitBootPins(void);
 
-#define PCR_IBE_ibe0 0x00u         /*!<@brief Input Buffer Enable: Disables */
-#define PCR_IBE_ibe1 0x01u         /*!<@brief Input Buffer Enable: Enables */
-#define PCR_PE_pe1 0x01u           /*!<@brief Pull Enable: Enables */
-#define PCR_PS_ps1 0x01u           /*!<@brief Pull Select: Enables internal pullup resistor */
-#define PORT2_PCR1_MUX_mux00 0x00u /*!<@brief Pin Multiplex Control: Alternative 0 (GPIO) */
+#define PCR_IBE_ibe0 0x00u /*!<@brief Input Buffer Enable: Disables */
+#define PCR_IBE_ibe1 0x01u /*!<@brief Input Buffer Enable: Enables */
+#define PCR_ODE_ode1 0x01u /*!<@brief Open Drain Enable: Enables */
+#define PCR_PE_pe1 0x01u   /*!<@brief Pull Enable: Enables */
+#define PCR_PS_ps1 0x01u   /*!<@brief Pull Select: Enables internal pullup resistor */
 
 /*! @name PORT3_12 (number 63), LED_RED
   @{ */
@@ -46,6 +46,15 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_LED_RED_PIN_MASK (1U << 12U)      /*!<@brief PORT pin mask */
                                                          /* @} */
 
+/*! @name PORT1_10 (number 3), ADC1
+  @{ */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_ADC1_PORT PORT1                /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_ADC1_PIN 10U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_ADC1_PIN_MASK (1U << 10U)      /*!<@brief PORT pin mask */
+                                                      /* @} */
+
 /*! @name PORT3_0 (number 73), LED_BLUE
   @{ */
 
@@ -60,6 +69,24 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_LED_BLUE_PIN 0U                   /*!<@brief PORT pin number */
 #define BOARD_INITPINS_LED_BLUE_PIN_MASK (1U << 0U)      /*!<@brief PORT pin mask */
                                                          /* @} */
+
+/*! @name PORT0_16 (number 83), SDA
+  @{ */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_SDA_PORT PORT0                /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_SDA_PIN 16U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_SDA_PIN_MASK (1U << 16U)      /*!<@brief PORT pin mask */
+                                                     /* @} */
+
+/*! @name PORT0_17 (number 84), SCL
+  @{ */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_SCL_PORT PORT0                /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_SCL_PIN 17U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_SCL_PIN_MASK (1U << 17U)      /*!<@brief PORT pin mask */
+                                                     /* @} */
 
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
