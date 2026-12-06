@@ -88,6 +88,33 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_SCL_PIN_MASK (1U << 17U)      /*!<@brief PORT pin mask */
                                                      /* @} */
 
+/*! @name PORT3_8 (number 69), DO
+  @{ */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_DO_PORT PORT3               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_DO_PIN 8U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_DO_PIN_MASK (1U << 8U)      /*!<@brief PORT pin mask */
+                                                   /* @} */
+
+/*! @name PORT3_10 (number 67), SCK
+  @{ */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_SCK_PORT PORT3                /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_SCK_PIN 10U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_SCK_PIN_MASK (1U << 10U)      /*!<@brief PORT pin mask */
+                                                     /* @} */
+
+/*! @name PORT3_11 (number 66), CS
+  @{ */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_CS_PORT PORT3                /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_CS_PIN 11U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_CS_PIN_MASK (1U << 11U)      /*!<@brief PORT pin mask */
+                                                    /* @} */
+
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
  *

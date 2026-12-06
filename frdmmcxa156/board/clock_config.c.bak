@@ -63,6 +63,7 @@ outputs:
 - {id: CPU_clock.outFreq, value: 12 MHz}
 - {id: CTIMER0_clock.outFreq, value: 12 MHz}
 - {id: FRO_12M_clock.outFreq, value: 12 MHz}
+- {id: LPI2C0_clock.outFreq, value: 12 MHz}
 - {id: MAIN_clock.outFreq, value: 12 MHz}
 - {id: Slow_clock.outFreq, value: 3 MHz}
 - {id: System_clock.outFreq, value: 12 MHz}
@@ -75,11 +76,13 @@ settings:
 - {id: ADC1CLKDIV_HALT, value: Enable}
 - {id: CTIMER0CLKDIV_HALT, value: Enable}
 - {id: FRO_HF_PERIPHERALS_EN_CFG, value: Disabled}
+- {id: LPI2C0CLKDIV_HALT, value: Enable}
 - {id: MRCC.ADC0CLKSEL.sel, value: SCG.FRO_12M}
 - {id: MRCC.ADC1CLKSEL.sel, value: SCG.FRO_12M}
 - {id: MRCC.CTIMER0CLKSEL.sel, value: SCG.FRO_12M}
 - {id: MRCC.FREQMEREFCLKSEL.sel, value: MRCC.aoi0_out0}
 - {id: MRCC.FREQMETARGETCLKSEL.sel, value: MRCC.aoi0_out0}
+- {id: MRCC.LPI2C0CLKSEL.sel, value: SCG.FRO_12M}
 - {id: MRCC.OSTIMERCLKSEL.sel, value: VBAT.CLK16K_1}
 - {id: SCG.SCSSEL.sel, value: SCG.SIRC}
 - {id: SCG_FIRCCSR_FIRCEN_CFG, value: Disabled}
@@ -145,6 +148,7 @@ void BOARD_BootClockFRO12M(void)
     CLOCK_AttachClk(kFRO12M_to_ADC0);                      /* !< Switch ADC0 to FRO12M */
     CLOCK_AttachClk(kFRO12M_to_ADC1);                      /* !< Switch ADC1 to FRO12M */
     CLOCK_AttachClk(kFRO12M_to_CTIMER0);                   /* !< Switch CTIMER0 to FRO12M */
+    CLOCK_AttachClk(kFRO12M_to_LPI2C0);                    /* !< Switch LPI2C0 to FRO12M */
 
     /*!< Set up dividers */
     CLOCK_SetClockDiv(kCLOCK_DivTRACE, 1U);                /* !< Set TRACECLKDIV divider to value 1 */
@@ -152,6 +156,7 @@ void BOARD_BootClockFRO12M(void)
     CLOCK_SetClockDiv(kCLOCK_DivADC1, 1U);                 /* !< Set ADC1CLKDIV divider to value 1 */
     CLOCK_SetClockDiv(kCLOCK_DivCTIMER0, 1U);              /* !< Set CTIMER0CLKDIV divider to value 1 */
     CLOCK_SetClockDiv(kCLOCK_DivWWDT0, 1U);                /* !< Set WWDT0CLKDIV divider to value 1 */
+    CLOCK_SetClockDiv(kCLOCK_DivLPI2C0, 1U);               /* !< Set LPI2C0CLKDIV divider to value 1 */
 
     /* Set SystemCoreClock variable */
     SystemCoreClock = BOARD_BOOTCLOCKFRO12M_CORE_CLOCK;
