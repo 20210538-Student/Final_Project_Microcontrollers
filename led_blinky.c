@@ -193,14 +193,16 @@ int main(void)
         int16_t x;
         int16_t y;
         int16_t z;
-
+        int16_t gyroX;
+        int16_t gyroY;
+        int16_t gyroZ;
         Potentiometer_Task();
         IMU_Task();
         now = s_milliseconds;
 
-        if (!IMU_HasError() && IMU_GetAccelRaw(&x, &y, &z))
+        if (!IMU_HasError() && IMU_GetAccelRaw(&x, &y, &z) && IMU_GetGyroRaw(&gyroX, &gyroY, &gyroZ))
         {
-            MAX7219_SetTilt(x, y);
+            MAX7219_SetMotion(x, y, gyroX, gyroY);
             MAX7219_Task(now, MatrixPeriodFromPot());
         }
 

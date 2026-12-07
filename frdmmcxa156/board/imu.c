@@ -12,8 +12,10 @@
 #define MPU9250_REG_ACCEL_XOUT_H      0x3BU
 #define MPU9250_REG_PWR_MGMT_1        0x6BU
 #define MPU9250_REG_ACCEL_CONFIG      0x1CU
+#define MPU9250_REG_GYRO_CONFIG       0x1BU
 #define MPU9250_WAKE_VALUE            0x01U
 #define MPU9250_ACCEL_RANGE_2G        0x00U
+#define MPU9250_GYRO_RANGE_250DPS    0x00U
 #define IMU_SAMPLE_PERIOD_MS          100U
 #define IMU_WAKE_SETTLE_MS            100U
 #define IMU_RETRY_PERIOD_MS           1000U
@@ -29,6 +31,8 @@ typedef enum
     kImuStateWaitWakeSettle,
     kImuStateWriteAccelConfig,
     kImuStateWaitAccelConfig,
+    kImuStateWriteGyroConfig,
+    kImuStateWaitGyroConfig,
     kImuStateReady,
     kImuStateWaitAccelRead,
     kImuStateError
@@ -46,6 +50,9 @@ static volatile bool s_sampleReady;
 static volatile int16_t s_accelX;
 static volatile int16_t s_accelY;
 static volatile int16_t s_accelZ;
+static volatile int16_t s_gyroX;
+static volatile int16_t s_gyroY;
+static volatile int16_t s_gyroZ;
 
 static imu_state_t s_state;
 static uint32_t s_deadlineMs;
@@ -53,7 +60,7 @@ static uint32_t s_nextSampleMs;
 static uint32_t s_retryAtMs;
 static uint8_t s_writeValue;
 static uint8_t s_whoAmIByte;
-static uint8_t s_accelBytes[6];
+static uint8_t s_motionBytes[14];
 static lpi2c_master_handle_t s_i2cHandle;
 static lpi2c_master_transfer_t s_transfer;
 
@@ -113,6 +120,9 @@ void IMU_Init(void)
     s_accelX = 0;
     s_accelY = 0;
     s_accelZ = 0;
+    s_gyroX = 0;
+    s_gyroY = 0;
+    s_gyroZ = 0;
     s_state = kImuStateProbe68;
 
     NVIC_SetPriority(LPI2C3_IRQn, 2U);
@@ -271,11 +281,31 @@ void IMU_Task(void)
                 s_transferDone = false;
                 if (s_transferStatus == kStatus_Success)
                 {
+                    s_state = kImuStateWriteGyroConfig;
+                }
+                else
+                    IMU_SetError(3U, s_transferStatus);
+            }
+            break;
+
+        case kImuStateWriteGyroConfig:
+            if (IMU_StartRegisterWrite(MPU9250_REG_GYRO_CONFIG, MPU9250_GYRO_RANGE_250DPS) == kStatus_Success)
+                s_state = kImuStateWaitGyroConfig;
+            else
+                IMU_SetError(4U, s_transferStatus);
+            break;
+
+        case kImuStateWaitGyroConfig:
+            if (s_transferDone)
+            {
+                s_transferDone = false;
+                if (s_transferStatus == kStatus_Success)
+                {
                     s_nextSampleMs = now;
                     s_state = kImuStateReady;
                 }
                 else
-                    IMU_SetError(3U, s_transferStatus);
+                    IMU_SetError(4U, s_transferStatus);
             }
             break;
 
@@ -284,7 +314,7 @@ void IMU_Task(void)
             {
                 s_nextSampleMs = now + IMU_SAMPLE_PERIOD_MS;
                 if (IMU_StartTransfer(MPU9250_REG_ACCEL_XOUT_H, kLPI2C_Read,
-                                     s_accelBytes, sizeof(s_accelBytes)) == kStatus_Success)
+                                     s_motionBytes, sizeof(s_motionBytes)) == kStatus_Success)
                     s_state = kImuStateWaitAccelRead;
                 else
                     IMU_SetError(4U, s_transferStatus);
@@ -297,9 +327,13 @@ void IMU_Task(void)
                 s_transferDone = false;
                 if (s_transferStatus == kStatus_Success)
                 {
-                    s_accelX = IMU_ReadSignedBigEndian(&s_accelBytes[0]);
-                    s_accelY = IMU_ReadSignedBigEndian(&s_accelBytes[2]);
-                    s_accelZ = IMU_ReadSignedBigEndian(&s_accelBytes[4]);
+                    s_accelX = IMU_ReadSignedBigEndian(&s_motionBytes[0]);
+                    s_accelY = IMU_ReadSignedBigEndian(&s_motionBytes[2]);
+                    s_accelZ = IMU_ReadSignedBigEndian(&s_motionBytes[4]);
+                    /* Burst desde 0x3B: accel[0..5], temperatura[6..7], gyro[8..13]. */
+                    s_gyroX = IMU_ReadSignedBigEndian(&s_motionBytes[8]);
+                    s_gyroY = IMU_ReadSignedBigEndian(&s_motionBytes[10]);
+                    s_gyroZ = IMU_ReadSignedBigEndian(&s_motionBytes[12]);
                     s_sampleReady = true;
                     s_state = kImuStateReady;
                 }
@@ -333,6 +367,16 @@ bool IMU_GetAccelRaw(int16_t *x, int16_t *y, int16_t *z)
     return true;
 }
 
+bool IMU_GetGyroRaw(int16_t *x, int16_t *y, int16_t *z)
+{
+    if (!s_sampleReady || (x == NULL) || (y == NULL) || (z == NULL))
+        return false;
+
+    *x = s_gyroX;
+    *y = s_gyroY;
+    *z = s_gyroZ;
+    return true;
+}
 bool IMU_HasError(void)
 {
     return s_hasError;
