@@ -11,12 +11,14 @@
 #include "board.h"
 #include "app.h"
 #include <stdbool.h>
+#include "fsl_debug_console.h"
 /*${header:end}*/
 
 /*${function:start}*/
 void BOARD_InitHardware(void)
 {
     BOARD_InitPins();
+    BOARD_InitDebugConsole();
     BOARD_BootClockFRO12M();
     BOARD_InitBootPeripherals();
 }
