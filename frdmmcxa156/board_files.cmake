@@ -25,6 +25,8 @@ mcux_add_source(
             board/pin_mux.h
             board/potentiometer.c
             board/potentiometer.h
+            board/imu.c
+            board/imu.h
 )
 
 mcux_add_include(
