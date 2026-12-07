@@ -14,6 +14,7 @@
 #include "fsl_ctimer.h"
 #include "fsl_clock.h"
 #include "fsl_lpi2c.h"
+#include "fsl_lpspi.h"
 
 #if defined(__cplusplus)
 extern "C" {
@@ -54,6 +55,11 @@ extern "C" {
 #define LPI2C0_MASTER_BUFFER_SIZE 1
 /* Definition of follower address */
 #define LPI2C0_MASTER_SLAVE_ADDRESS 0
+/* BOARD_InitPeripherals defines for LPSPI1 */
+/* Definition of peripheral ID */
+#define LPSPI1_PERIPHERAL LPSPI1
+/* Definition of clock source */
+#define LPSPI1_CLOCK_FREQ 12000000UL
 
 /***********************************************************************************************************************
  * Global variables
@@ -67,6 +73,7 @@ extern const lpi2c_master_config_t LPI2C0_masterConfig;
 extern lpi2c_master_transfer_t LPI2C0_masterTransfer;
 extern uint8_t LPI2C0_masterBuffer[LPI2C0_MASTER_BUFFER_SIZE];
 extern lpi2c_master_handle_t LPI2C0_masterHandle;
+extern const lpspi_master_config_t LPSPI1_config;
 
 /***********************************************************************************************************************
  * Callback functions

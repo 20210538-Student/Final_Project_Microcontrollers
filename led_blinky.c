@@ -17,7 +17,7 @@
 
 #define UART_TELEMETRY_PERIOD_MS 500U
 #define UART_ERROR_PERIOD_MS     500U
-#define UART_LINE_BUFFER_SIZE    48U
+#define UART_LINE_BUFFER_SIZE    64U
 
 static volatile uint32_t s_milliseconds;
 static volatile bool s_uartTxBusy;
@@ -93,18 +93,37 @@ static bool Uart_TrySendImu(void)
     if (s_uartTxBusy)
         return false;
 
-    if (!IMU_GetAccelRaw(&x, &y, &z))
+    if (IMU_HasError())
     {
-        static const uint8_t errorLine[] = "IMU:I2C_ERROR\r\n";
-
-        if (!IMU_HasError())
-            return false;
-
-        for (uint8_t i = 0U; i < (sizeof(errorLine) - 1U); ++i)
-            AppendChar(s_uartLine, &length, (char)errorLine[i]);
+        AppendChar(s_uartLine, &length, 'E');
+        AppendChar(s_uartLine, &length, 'R');
+        AppendChar(s_uartLine, &length, 'R');
+        AppendChar(s_uartLine, &length, ' ');
+        AppendChar(s_uartLine, &length, 'P');
+        AppendChar(s_uartLine, &length, ':');
+        AppendUnsigned(s_uartLine, &length, IMU_GetErrorStage());
+        AppendChar(s_uartLine, &length, ' ');
+        AppendChar(s_uartLine, &length, 'S');
+        AppendChar(s_uartLine, &length, ':');
+        AppendUnsigned(s_uartLine, &length, IMU_GetErrorCode());
+        AppendChar(s_uartLine, &length, ' ');
+        AppendChar(s_uartLine, &length, 'A');
+        AppendChar(s_uartLine, &length, ':');
+        AppendUnsigned(s_uartLine, &length, IMU_GetDeviceAddress());
+        AppendChar(s_uartLine, &length, '\r');
+        AppendChar(s_uartLine, &length, '\n');
     }
-    else
+    else if (IMU_GetAccelRaw(&x, &y, &z))
     {
+        AppendChar(s_uartLine, &length, 'I');
+        AppendChar(s_uartLine, &length, 'D');
+        AppendChar(s_uartLine, &length, ':');
+        AppendUnsigned(s_uartLine, &length, IMU_GetWhoAmI());
+        AppendChar(s_uartLine, &length, ' ');
+        AppendChar(s_uartLine, &length, 'A');
+        AppendChar(s_uartLine, &length, ':');
+        AppendUnsigned(s_uartLine, &length, IMU_GetDeviceAddress());
+        AppendChar(s_uartLine, &length, ' ');
         AppendChar(s_uartLine, &length, 'X');
         AppendChar(s_uartLine, &length, ':');
         AppendSigned(s_uartLine, &length, x);
@@ -118,6 +137,10 @@ static bool Uart_TrySendImu(void)
         AppendSigned(s_uartLine, &length, z);
         AppendChar(s_uartLine, &length, '\r');
         AppendChar(s_uartLine, &length, '\n');
+    }
+    else
+    {
+        return false;
     }
 
     transfer.data = s_uartLine;

@@ -6,18 +6,25 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define MPU9250_ADDRESS             0x68U
-#define MPU9250_REG_ACCEL_XOUT_H    0x3BU
-#define MPU9250_REG_PWR_MGMT_1      0x6BU
-#define MPU9250_REG_ACCEL_CONFIG    0x1CU
-#define MPU9250_WAKE_VALUE          0x01U
-#define MPU9250_ACCEL_RANGE_2G      0x00U
-#define IMU_SAMPLE_PERIOD_MS        100U
-#define IMU_WAKE_SETTLE_MS          100U
+#define MPU9250_ADDRESS_LOW          0x68U
+#define MPU9250_ADDRESS_HIGH         0x69U
+#define MPU9250_REG_WHO_AM_I          0x75U
+#define MPU9250_REG_ACCEL_XOUT_H      0x3BU
+#define MPU9250_REG_PWR_MGMT_1        0x6BU
+#define MPU9250_REG_ACCEL_CONFIG      0x1CU
+#define MPU9250_WAKE_VALUE            0x01U
+#define MPU9250_ACCEL_RANGE_2G        0x00U
+#define IMU_SAMPLE_PERIOD_MS          100U
+#define IMU_WAKE_SETTLE_MS            100U
+#define IMU_RETRY_PERIOD_MS           1000U
 
 typedef enum
 {
-    kImuStateWriteWake = 0,
+    kImuStateProbe68 = 0,
+    kImuStateWaitProbe68,
+    kImuStateProbe69,
+    kImuStateWaitProbe69,
+    kImuStateWriteWake,
     kImuStateWaitWake,
     kImuStateWaitWakeSettle,
     kImuStateWriteAccelConfig,
@@ -31,6 +38,10 @@ static volatile uint32_t s_milliseconds;
 static volatile bool s_transferDone;
 static volatile status_t s_transferStatus;
 static volatile bool s_hasError;
+static volatile status_t s_errorCode;
+static volatile uint8_t s_errorStage;
+static volatile uint8_t s_deviceAddress;
+static volatile uint8_t s_whoAmI;
 static volatile bool s_sampleReady;
 static volatile int16_t s_accelX;
 static volatile int16_t s_accelY;
@@ -39,7 +50,9 @@ static volatile int16_t s_accelZ;
 static imu_state_t s_state;
 static uint32_t s_deadlineMs;
 static uint32_t s_nextSampleMs;
+static uint32_t s_retryAtMs;
 static uint8_t s_writeValue;
+static uint8_t s_whoAmIByte;
 static uint8_t s_accelBytes[6];
 static lpi2c_master_handle_t s_i2cHandle;
 static lpi2c_master_transfer_t s_transfer;
@@ -49,10 +62,10 @@ static void IMU_I2cCallback(LPI2C_Type *base,
                             status_t completionStatus,
                             void *userData);
 
-static bool IMU_StartTransfer(uint8_t reg, lpi2c_direction_t direction, uint8_t *data, size_t size)
+static status_t IMU_StartTransfer(uint8_t reg, lpi2c_direction_t direction, uint8_t *data, size_t size)
 {
     s_transfer.flags = kLPI2C_TransferDefaultFlag;
-    s_transfer.slaveAddress = MPU9250_ADDRESS;
+    s_transfer.slaveAddress = s_deviceAddress;
     s_transfer.direction = direction;
     s_transfer.subaddress = reg;
     s_transfer.subaddressSize = 1U;
@@ -62,13 +75,23 @@ static bool IMU_StartTransfer(uint8_t reg, lpi2c_direction_t direction, uint8_t 
     s_transferDone = false;
     s_transferStatus = kStatus_Busy;
 
-    return (LPI2C_MasterTransferNonBlocking(LPI2C0, &s_i2cHandle, &s_transfer) == kStatus_Success);
+    s_transferStatus = LPI2C_MasterTransferNonBlocking(LPI2C3, &s_i2cHandle, &s_transfer);
+    return s_transferStatus;
 }
 
-static bool IMU_StartRegisterWrite(uint8_t reg, uint8_t value)
+static status_t IMU_StartRegisterWrite(uint8_t reg, uint8_t value)
 {
     s_writeValue = value;
     return IMU_StartTransfer(reg, kLPI2C_Write, &s_writeValue, 1U);
+}
+
+static void IMU_SetError(uint8_t stage, status_t status)
+{
+    s_errorStage = stage;
+    s_errorCode = status;
+    s_hasError = true;
+    s_retryAtMs = s_milliseconds + IMU_RETRY_PERIOD_MS;
+    s_state = kImuStateError;
 }
 
 static int16_t IMU_ReadSignedBigEndian(const uint8_t *bytes)
@@ -82,14 +105,18 @@ void IMU_Init(void)
     s_transferDone = false;
     s_transferStatus = kStatus_Success;
     s_hasError = false;
+    s_errorCode = kStatus_Success;
+    s_errorStage = 0U;
+    s_deviceAddress = MPU9250_ADDRESS_LOW;
+    s_whoAmI = 0U;
     s_sampleReady = false;
     s_accelX = 0;
     s_accelY = 0;
     s_accelZ = 0;
-    s_state = kImuStateWriteWake;
+    s_state = kImuStateProbe68;
 
-    NVIC_SetPriority(LPI2C0_IRQn, 2U);
-    LPI2C_MasterTransferCreateHandle(LPI2C0, &s_i2cHandle, IMU_I2cCallback, NULL);
+    NVIC_SetPriority(LPI2C3_IRQn, 2U);
+    LPI2C_MasterTransferCreateHandle(LPI2C3, &s_i2cHandle, IMU_I2cCallback, NULL);
 }
 
 static void IMU_I2cCallback(LPI2C_Type *base,
@@ -116,14 +143,61 @@ void IMU_Task(void)
 
     switch (s_state)
     {
+        case kImuStateProbe68:
+            s_deviceAddress = MPU9250_ADDRESS_LOW;
+            if (IMU_StartTransfer(MPU9250_REG_WHO_AM_I, kLPI2C_Read,
+                                 &s_whoAmIByte, 1U) == kStatus_Success)
+                s_state = kImuStateWaitProbe68;
+            else
+                s_state = kImuStateProbe69;
+            break;
+
+        case kImuStateWaitProbe68:
+            if (s_transferDone)
+            {
+                s_transferDone = false;
+                if ((s_transferStatus == kStatus_Success) &&
+                    (s_whoAmIByte != 0x00U) && (s_whoAmIByte != 0xFFU))
+                {
+                    s_whoAmI = s_whoAmIByte;
+                    s_hasError = false;
+                    s_state = kImuStateWriteWake;
+                }
+                else
+                    s_state = kImuStateProbe69;
+            }
+            break;
+
+        case kImuStateProbe69:
+            s_deviceAddress = MPU9250_ADDRESS_HIGH;
+            if (IMU_StartTransfer(MPU9250_REG_WHO_AM_I, kLPI2C_Read,
+                                 &s_whoAmIByte, 1U) == kStatus_Success)
+                s_state = kImuStateWaitProbe69;
+            else
+                IMU_SetError(1U, s_transferStatus);
+            break;
+
+        case kImuStateWaitProbe69:
+            if (s_transferDone)
+            {
+                s_transferDone = false;
+                if ((s_transferStatus == kStatus_Success) &&
+                    (s_whoAmIByte != 0x00U) && (s_whoAmIByte != 0xFFU))
+                {
+                    s_whoAmI = s_whoAmIByte;
+                    s_hasError = false;
+                    s_state = kImuStateWriteWake;
+                }
+                else
+                    IMU_SetError(1U, s_transferStatus);
+            }
+            break;
+
         case kImuStateWriteWake:
-            if (IMU_StartRegisterWrite(MPU9250_REG_PWR_MGMT_1, MPU9250_WAKE_VALUE))
+            if (IMU_StartRegisterWrite(MPU9250_REG_PWR_MGMT_1, MPU9250_WAKE_VALUE) == kStatus_Success)
                 s_state = kImuStateWaitWake;
             else
-            {
-                s_hasError = true;
-                s_state = kImuStateError;
-            }
+                IMU_SetError(2U, s_transferStatus);
             break;
 
         case kImuStateWaitWake:
@@ -136,10 +210,7 @@ void IMU_Task(void)
                     s_state = kImuStateWaitWakeSettle;
                 }
                 else
-                {
-                    s_hasError = true;
-                    s_state = kImuStateError;
-                }
+                    IMU_SetError(2U, s_transferStatus);
             }
             break;
 
@@ -149,13 +220,10 @@ void IMU_Task(void)
             break;
 
         case kImuStateWriteAccelConfig:
-            if (IMU_StartRegisterWrite(MPU9250_REG_ACCEL_CONFIG, MPU9250_ACCEL_RANGE_2G))
+            if (IMU_StartRegisterWrite(MPU9250_REG_ACCEL_CONFIG, MPU9250_ACCEL_RANGE_2G) == kStatus_Success)
                 s_state = kImuStateWaitAccelConfig;
             else
-            {
-                s_hasError = true;
-                s_state = kImuStateError;
-            }
+                IMU_SetError(3U, s_transferStatus);
             break;
 
         case kImuStateWaitAccelConfig:
@@ -168,10 +236,7 @@ void IMU_Task(void)
                     s_state = kImuStateReady;
                 }
                 else
-                {
-                    s_hasError = true;
-                    s_state = kImuStateError;
-                }
+                    IMU_SetError(3U, s_transferStatus);
             }
             break;
 
@@ -180,13 +245,10 @@ void IMU_Task(void)
             {
                 s_nextSampleMs = now + IMU_SAMPLE_PERIOD_MS;
                 if (IMU_StartTransfer(MPU9250_REG_ACCEL_XOUT_H, kLPI2C_Read,
-                                     s_accelBytes, sizeof(s_accelBytes)))
+                                     s_accelBytes, sizeof(s_accelBytes)) == kStatus_Success)
                     s_state = kImuStateWaitAccelRead;
                 else
-                {
-                    s_hasError = true;
-                    s_state = kImuStateError;
-                }
+                    IMU_SetError(4U, s_transferStatus);
             }
             break;
 
@@ -203,15 +265,20 @@ void IMU_Task(void)
                     s_state = kImuStateReady;
                 }
                 else
-                {
-                    s_hasError = true;
-                    s_state = kImuStateError;
-                }
+                    IMU_SetError(4U, s_transferStatus);
             }
             break;
 
         case kImuStateError:
+            if ((int32_t)(now - s_retryAtMs) >= 0)
+            {
+                s_hasError = false;
+                s_state = kImuStateProbe68;
+            }
+            break;
+
         default:
+            IMU_SetError(0xFFU, kStatus_Fail);
             break;
     }
 }
@@ -232,8 +299,28 @@ bool IMU_HasError(void)
     return s_hasError;
 }
 
-void LPI2C0_IRQHandler(void)
+uint32_t IMU_GetErrorCode(void)
 {
-    LPI2C_MasterTransferHandleIRQ(LPI2C0, &s_i2cHandle);
+    return (uint32_t)s_errorCode;
+}
+
+uint8_t IMU_GetErrorStage(void)
+{
+    return s_errorStage;
+}
+
+uint8_t IMU_GetDeviceAddress(void)
+{
+    return s_deviceAddress;
+}
+
+uint8_t IMU_GetWhoAmI(void)
+{
+    return s_whoAmI;
+}
+
+void LPI2C3_IRQHandler(void)
+{
+    LPI2C_MasterTransferHandleIRQ(LPI2C3, &s_i2cHandle);
     SDK_ISR_EXIT_BARRIER;
 }
