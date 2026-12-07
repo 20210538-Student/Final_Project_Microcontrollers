@@ -144,52 +144,91 @@ void IMU_Task(void)
     switch (s_state)
     {
         case kImuStateProbe68:
-            s_deviceAddress = MPU9250_ADDRESS_LOW;
-            if (IMU_StartTransfer(MPU9250_REG_WHO_AM_I, kLPI2C_Read,
-                                 &s_whoAmIByte, 1U) == kStatus_Success)
-                s_state = kImuStateWaitProbe68;
-            else
-                s_state = kImuStateProbe69;
+            if ((int32_t)(now - s_deadlineMs) >= 0)
+            {
+                s_deviceAddress = MPU9250_ADDRESS_LOW;
+                if (IMU_StartTransfer(MPU9250_REG_WHO_AM_I, kLPI2C_Read,
+                                      &s_whoAmIByte, 1U) == kStatus_Success)
+                {
+                    s_state = kImuStateWaitProbe68;
+                }
+                else if (s_transferStatus == kStatus_LPI2C_Busy)
+                {
+                    /* Busy es transitorio; no significa que el MPU falte. */
+                    s_deadlineMs = now + 2U;
+                }
+                else
+                {
+                    s_deadlineMs = now + 2U;
+                    s_state = kImuStateProbe69;
+                }
+            }
             break;
 
         case kImuStateWaitProbe68:
             if (s_transferDone)
             {
                 s_transferDone = false;
-                if ((s_transferStatus == kStatus_Success) &&
-                    (s_whoAmIByte != 0x00U) && (s_whoAmIByte != 0xFFU))
+                if (s_transferStatus == kStatus_LPI2C_Busy)
+                {
+                    s_deadlineMs = now + 2U;
+                    s_state = kImuStateProbe68;
+                }
+                else if ((s_transferStatus == kStatus_Success) &&
+                         (s_whoAmIByte != 0x00U) && (s_whoAmIByte != 0xFFU))
                 {
                     s_whoAmI = s_whoAmIByte;
                     s_hasError = false;
                     s_state = kImuStateWriteWake;
                 }
                 else
+                {
+                    s_deadlineMs = now + 2U;
                     s_state = kImuStateProbe69;
+                }
             }
             break;
 
         case kImuStateProbe69:
-            s_deviceAddress = MPU9250_ADDRESS_HIGH;
-            if (IMU_StartTransfer(MPU9250_REG_WHO_AM_I, kLPI2C_Read,
-                                 &s_whoAmIByte, 1U) == kStatus_Success)
-                s_state = kImuStateWaitProbe69;
-            else
-                IMU_SetError(1U, s_transferStatus);
+            if ((int32_t)(now - s_deadlineMs) >= 0)
+            {
+                s_deviceAddress = MPU9250_ADDRESS_HIGH;
+                if (IMU_StartTransfer(MPU9250_REG_WHO_AM_I, kLPI2C_Read,
+                                      &s_whoAmIByte, 1U) == kStatus_Success)
+                {
+                    s_state = kImuStateWaitProbe69;
+                }
+                else if (s_transferStatus == kStatus_LPI2C_Busy)
+                {
+                    s_deadlineMs = now + 2U;
+                }
+                else
+                {
+                    IMU_SetError(1U, s_transferStatus);
+                }
+            }
             break;
 
         case kImuStateWaitProbe69:
             if (s_transferDone)
             {
                 s_transferDone = false;
-                if ((s_transferStatus == kStatus_Success) &&
-                    (s_whoAmIByte != 0x00U) && (s_whoAmIByte != 0xFFU))
+                if (s_transferStatus == kStatus_LPI2C_Busy)
+                {
+                    s_deadlineMs = now + 2U;
+                    s_state = kImuStateProbe69;
+                }
+                else if ((s_transferStatus == kStatus_Success) &&
+                         (s_whoAmIByte != 0x00U) && (s_whoAmIByte != 0xFFU))
                 {
                     s_whoAmI = s_whoAmIByte;
                     s_hasError = false;
                     s_state = kImuStateWriteWake;
                 }
                 else
-                    IMU_SetError(1U, s_transferStatus);
+                {
+                    IMU_SetError(1U, (s_transferStatus == kStatus_Success) ? kStatus_Fail : s_transferStatus);
+                }
             }
             break;
 
