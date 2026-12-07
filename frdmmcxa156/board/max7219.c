@@ -11,6 +11,8 @@
 #define MAX7219_ROWS             8U
 #define MAX7219_COLUMNS          8U
 #define MAX7219_TILT_DEADZONE    120
+#define MAX7219_REFERENCE_ACCEL_X (-405)
+#define MAX7219_REFERENCE_ACCEL_Y 70
 #define MAX7219_INITIAL_FILL_ROWS 3U
 #define MAX7219_GRAVITY_BIAS    4096
 #define MAX7219_ACCEL_DIVISOR   20
@@ -65,8 +67,8 @@ bool MAX7219_Init(void)
     s_lastWaveMs = 0U;
     s_wavePhase = 0U;
 
-    s_referenceX = 0;
-    s_referenceY = 0;
+    s_referenceX = MAX7219_REFERENCE_ACCEL_X;
+    s_referenceY = MAX7219_REFERENCE_ACCEL_Y;
     s_referenceGyroX = 0;
     s_referenceGyroY = 0;
     s_lastGyroX = 0;
@@ -119,8 +121,6 @@ void MAX7219_SetMotion(int16_t accelX, int16_t accelY, int16_t gyroX, int16_t gy
 
     if (!s_referenceReady)
     {
-        s_referenceX = accelX;
-        s_referenceY = accelY;
         s_referenceGyroX = gyroX;
         s_referenceGyroY = gyroY;
         s_referenceReady = true;
