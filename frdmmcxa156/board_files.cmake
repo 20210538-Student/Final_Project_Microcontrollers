@@ -25,6 +25,8 @@ mcux_add_source(
             board/pin_mux.h
             board/potentiometer.c
             board/potentiometer.h
+            board/max7219.c
+            board/max7219.h
 )
 
 mcux_add_include(
@@ -40,4 +42,3 @@ mcux_add_source(
 mcux_add_include(
     INCLUDES led_blinky
 )
-

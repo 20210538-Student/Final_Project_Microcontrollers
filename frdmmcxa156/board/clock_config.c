@@ -64,6 +64,7 @@ outputs:
 - {id: CTIMER0_clock.outFreq, value: 12 MHz}
 - {id: FRO_12M_clock.outFreq, value: 12 MHz}
 - {id: LPI2C0_clock.outFreq, value: 12 MHz}
+- {id: LPI2C3_clock.outFreq, value: 12 MHz}
 - {id: LPSPI0_clock.outFreq, value: 12 MHz}
 - {id: LPSPI1_clock.outFreq, value: 12 MHz}
 - {id: MAIN_clock.outFreq, value: 12 MHz}
@@ -79,6 +80,7 @@ settings:
 - {id: CTIMER0CLKDIV_HALT, value: Enable}
 - {id: FRO_HF_PERIPHERALS_EN_CFG, value: Disabled}
 - {id: LPI2C0CLKDIV_HALT, value: Enable}
+- {id: LPI2C3CLKDIV_HALT, value: Enable}
 - {id: LPSPI0CLKDIV_HALT, value: Enable}
 - {id: LPSPI1CLKDIV_HALT, value: Enable}
 - {id: MRCC.ADC0CLKSEL.sel, value: SCG.FRO_12M}
@@ -87,6 +89,7 @@ settings:
 - {id: MRCC.FREQMEREFCLKSEL.sel, value: MRCC.aoi0_out0}
 - {id: MRCC.FREQMETARGETCLKSEL.sel, value: MRCC.aoi0_out0}
 - {id: MRCC.LPI2C0CLKSEL.sel, value: SCG.FRO_12M}
+- {id: MRCC.LPI2C3CLKSEL.sel, value: SCG.FRO_12M}
 - {id: MRCC.LPSPI0CLKSEL.sel, value: SCG.FRO_12M}
 - {id: MRCC.LPSPI1CLKSEL.sel, value: SCG.FRO_12M}
 - {id: MRCC.OSTIMERCLKSEL.sel, value: VBAT.CLK16K_1}
@@ -157,6 +160,7 @@ void BOARD_BootClockFRO12M(void)
     CLOCK_AttachClk(kFRO12M_to_ADC1);                      /* !< Switch ADC1 to FRO12M */
     CLOCK_AttachClk(kFRO12M_to_CTIMER0);                   /* !< Switch CTIMER0 to FRO12M */
     CLOCK_AttachClk(kFRO12M_to_LPI2C0);                    /* !< Switch LPI2C0 to FRO12M */
+    CLOCK_AttachClk(kFRO12M_to_LPI2C3);                    /* !< Switch LPI2C3 to FRO12M */
 
     /*!< Set up dividers */
     CLOCK_SetClockDiv(kCLOCK_DivTRACE, 1U);                /* !< Set TRACECLKDIV divider to value 1 */
@@ -165,6 +169,7 @@ void BOARD_BootClockFRO12M(void)
     CLOCK_SetClockDiv(kCLOCK_DivCTIMER0, 1U);              /* !< Set CTIMER0CLKDIV divider to value 1 */
     CLOCK_SetClockDiv(kCLOCK_DivWWDT0, 1U);                /* !< Set WWDT0CLKDIV divider to value 1 */
     CLOCK_SetClockDiv(kCLOCK_DivLPI2C0, 1U);               /* !< Set LPI2C0CLKDIV divider to value 1 */
+    CLOCK_SetClockDiv(kCLOCK_DivLPI2C3, 1U);               /* !< Set LPI2C3CLKDIV divider to value 1 */
     CLOCK_SetClockDiv(kCLOCK_DivLPSPI0, 1U);               /* !< Set LPSPI0CLKDIV divider to value 1 */
     CLOCK_SetClockDiv(kCLOCK_DivLPSPI1, 1U);               /* !< Set LPSPI1CLKDIV divider to value 1 */
 

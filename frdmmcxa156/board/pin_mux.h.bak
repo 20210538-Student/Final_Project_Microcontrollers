@@ -116,6 +116,24 @@ void BOARD_InitBootPins(void);
 #define BOARD_INITPINS_CS_PIN_MASK (1U << 11U)      /*!<@brief PORT pin mask */
                                                     /* @} */
 
+/*! @name PORT0_2 (number 78), RX
+  @{ */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_RX_PORT PORT0               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_RX_PIN 2U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_RX_PIN_MASK (1U << 2U)      /*!<@brief PORT pin mask */
+                                                   /* @} */
+
+/*! @name PORT0_3 (number 79), TX
+  @{ */
+
+/* Symbols to be used with PORT driver */
+#define BOARD_INITPINS_TX_PORT PORT0               /*!<@brief PORT peripheral base pointer */
+#define BOARD_INITPINS_TX_PIN 3U                   /*!<@brief PORT pin number */
+#define BOARD_INITPINS_TX_PIN_MASK (1U << 3U)      /*!<@brief PORT pin mask */
+                                                   /* @} */
+
 /*!
  * @brief Configures pin routing and optionally pin electrical features.
  *

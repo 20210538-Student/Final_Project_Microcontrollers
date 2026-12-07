@@ -270,18 +270,18 @@ static void CTIMER0_init(void) {
 }
 
 /***********************************************************************************************************************
- * LPI2C0 initialization code
+ * LPI2C3 initialization code
  **********************************************************************************************************************/
 /* clang-format off */
 /* TEXT BELOW IS USED AS SETTING FOR TOOLS *************************************
 instance:
-- name: 'LPI2C0'
+- name: 'LPI2C3'
 - type: 'lpi2c'
 - mode: 'master'
 - custom_name_enabled: 'false'
 - type_id: 'lpi2c_2.2.0'
 - functional_group: 'BOARD_InitPeripherals'
-- peripheral: 'LPI2C0'
+- peripheral: 'LPI2C3'
 - config_sets:
   - main:
     - clockSource: 'Lpi2cClock'
@@ -322,7 +322,7 @@ instance:
     - quick_selection: 'qs_master_transfer'
  * BE CAREFUL MODIFYING THIS COMMENT - IT IS YAML SETTINGS FOR TOOLS **********/
 /* clang-format on */
-const lpi2c_master_config_t LPI2C0_masterConfig = {
+const lpi2c_master_config_t LPI2C3_masterConfig = {
   .enableMaster = true,
   .enableDoze = true,
   .debugEnable = false,
@@ -339,21 +339,21 @@ const lpi2c_master_config_t LPI2C0_masterConfig = {
     .polarity = kLPI2C_HostRequestPinActiveHigh
   }
 };
-lpi2c_master_transfer_t LPI2C0_masterTransfer = {
+lpi2c_master_transfer_t LPI2C3_masterTransfer = {
   .flags = kLPI2C_TransferDefaultFlag,
   .slaveAddress = 0,
   .direction = kLPI2C_Write,
   .subaddress = 0,
   .subaddressSize = 1,
-  .data = LPI2C0_masterBuffer,
+  .data = LPI2C3_masterBuffer,
   .dataSize = 1
 };
-lpi2c_master_handle_t LPI2C0_masterHandle;
-uint8_t LPI2C0_masterBuffer[LPI2C0_MASTER_BUFFER_SIZE];
+lpi2c_master_handle_t LPI2C3_masterHandle;
+uint8_t LPI2C3_masterBuffer[LPI2C3_MASTER_BUFFER_SIZE];
 
-static void LPI2C0_init(void) {
-  LPI2C_MasterInit(LPI2C0_PERIPHERAL, &LPI2C0_masterConfig, LPI2C0_CLOCK_FREQ);
-  LPI2C_MasterTransferCreateHandle(LPI2C0_PERIPHERAL, &LPI2C0_masterHandle, NULL, NULL);
+static void LPI2C3_init(void) {
+  LPI2C_MasterInit(LPI2C3_PERIPHERAL, &LPI2C3_masterConfig, LPI2C3_CLOCK_FREQ);
+  LPI2C_MasterTransferCreateHandle(LPI2C3_PERIPHERAL, &LPI2C3_masterHandle, NULL, NULL);
 }
 
 /***********************************************************************************************************************
@@ -430,7 +430,7 @@ void BOARD_InitPeripherals(void)
   /* Initialize components */
   ADC1_init();
   CTIMER0_init();
-  LPI2C0_init();
+  LPI2C3_init();
   LPSPI1_init();
 }
 
