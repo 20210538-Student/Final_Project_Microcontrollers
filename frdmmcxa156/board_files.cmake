@@ -25,8 +25,13 @@ mcux_add_source(
             board/pin_mux.h
             board/potentiometer.c
             board/potentiometer.h
+<<<<<<< HEAD
             board/max7219.c
             board/max7219.h
+=======
+            board/imu.c
+            board/imu.h
+>>>>>>> B_LPI2C
 )
 
 mcux_add_include(

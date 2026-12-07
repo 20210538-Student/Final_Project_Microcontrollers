@@ -108,11 +108,15 @@
                         <pin_feature name="pull_enable" value="enable"/>
                      </pin_features>
                   </pin>
+<<<<<<< HEAD
                   <pin peripheral="LPSPI1" signal="OUT" pin_num="69" pin_signal="P3_8/TRIG_IN3/LPSPI1_SDO/LPUART1_RXD/CT_INP4/PWM0_A1/FLEXIO0_D16">
                      <pin_features>
                         <pin_feature name="pull_enable" value="enable"/>
                      </pin_features>
                   </pin>
+=======
+                  <pin peripheral="LPSPI1" signal="OUT" pin_num="69" pin_signal="P3_8/TRIG_IN3/LPSPI1_SDO/LPUART1_RXD/CT_INP4/PWM0_A1/FLEXIO0_D16"/>
+>>>>>>> B_LPI2C
                   <pin peripheral="LPSPI1" signal="SCK" pin_num="67" pin_signal="P3_10/TRIG_IN5/LPSPI1_SCK/LPUART1_RTS_B/CT1_MAT0/PWM0_A2/FLEXIO0_D18">
                      <pin_features>
                         <pin_feature name="identifier" value="SCK"/>
