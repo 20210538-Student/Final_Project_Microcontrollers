@@ -71,7 +71,7 @@ void BOARD_InitBootClocks(void);
 #define BOARD_BOOTCLOCKFRO12M_LPI2C0_CLOCK            12000000UL     /* Clock consumers of LPI2C0_clock output : LPI2C0 */
 #define BOARD_BOOTCLOCKFRO12M_LPI2C1_CLOCK            0UL            /* Clock consumers of LPI2C1_clock output : LPI2C1 */
 #define BOARD_BOOTCLOCKFRO12M_LPI2C2_CLOCK            0UL            /* Clock consumers of LPI2C2_clock output : LPI2C2 */
-#define BOARD_BOOTCLOCKFRO12M_LPI2C3_CLOCK            0UL            /* Clock consumers of LPI2C3_clock output : LPI2C3 */
+#define BOARD_BOOTCLOCKFRO12M_LPI2C3_CLOCK            12000000UL     /* Clock consumers of LPI2C3_clock output : LPI2C3 */
 #define BOARD_BOOTCLOCKFRO12M_LPSPI0_CLOCK            12000000UL     /* Clock consumers of LPSPI0_clock output : LPSPI0 */
 #define BOARD_BOOTCLOCKFRO12M_LPSPI1_CLOCK            12000000UL     /* Clock consumers of LPSPI1_clock output : LPSPI1 */
 #define BOARD_BOOTCLOCKFRO12M_LPTMR0_CLOCK            0UL            /* Clock consumers of LPTMR0_clock output : LPTMR0 */
